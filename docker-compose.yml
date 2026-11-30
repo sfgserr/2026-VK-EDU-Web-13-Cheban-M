@@ -47,7 +47,7 @@ services:
     environment:
       CENTRIFUGO_CLIENT_TOKEN_HMAC_SECRET_KEY: "${CENTRIFUGO_TOKEN_SECRET:-}"
       CENTRIFUGO_HTTP_API_KEY: "${CENTRIFUGO_API_KEY:-}"
-      CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: "${CENTRIFUGO_ALLOWED_ORIGINS:-http://localhost:8000 http://127.0.0.1:8000 http://localhost:8080 http://127.0.0.1:8080}"
+      CENTRIFUGO_CLIENT_ALLOWED_ORIGINS: "${CENTRIFUGO_ALLOWED_ORIGINS:-http://localhost http://127.0.0.1 http://localhost:8000 http://127.0.0.1:8000 http://localhost:8080 http://127.0.0.1:8080}"
     ports:
       - "127.0.0.1:8001:8000"
     volumes:
@@ -59,7 +59,7 @@ services:
       - "127.0.0.1:1080:1080"
   web:
     <<: *django
-    command: sh -c "python manage.py migrate && python manage.py collectstatic --noinput && python manage.py runserver 0.0.0.0:8000"
+    command: sh -c "python manage.py migrate && python manage.py collectstatic --noinput && exec gunicorn -c gunicorn.conf.py"
     depends_on:
       db:
         condition: service_healthy
@@ -91,16 +91,21 @@ services:
         condition: service_started
       redis:
         condition: service_healthy
+  wsgi:
+    build: .
+    command: gunicorn --workers 2 --threads 2 --bind 0.0.0.0:8081 wsgi_demo:application
+    ports:
+      - "127.0.0.1:8081:8081"
   nginx:
-    image: nginx:alpine
-    profiles: [nginx]
+    image: nginx:1.28-alpine
     depends_on:
       - web
+      - wsgi
     ports:
-      - "8080:80"
+      - "127.0.0.1:80:80"
     volumes:
       - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
-      - media:/app/media:ro
+      - media:/app/uploads:ro
       - static_files:/app/static:ro
 
 volumes:

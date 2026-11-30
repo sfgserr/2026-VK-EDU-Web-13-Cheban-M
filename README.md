@@ -13,8 +13,9 @@ cp .env.example .env.docker
 docker compose --env-file .env.docker up --build
 ```
 
-Миграции применяются при запуске. Forum доступен на <http://localhost:8000/>,
-письма для проверки — в MailDev на <http://localhost:1080/>.
+Миграции применяются при запуске. Forum доступен через nginx на <http://localhost/>.
+Gunicorn запускает Django с двумя воркерами. Письма для проверки доступны
+в MailDev на <http://localhost:1080/>.
 Чтобы проверить обновления, откройте один вопрос в двух вкладках и добавьте ответ в одной из них.
 
 ```bash
@@ -23,9 +24,26 @@ docker compose --env-file .env.docker exec web python manage.py fill_db 100
 ```
 
 Данные PostgreSQL и загруженные файлы хранятся в отдельных томах.
-Для проверки раздачи статики и аватаров через nginx запустите
-`docker compose --env-file .env.docker --profile nginx up --build` и откройте
-<http://localhost:8080/>.
+nginx отдаёт собранную статику из `/static/` и по URL с расширением,
+а аватары — из `/uploads/`. Тестовый файл доступен на <http://localhost/sample.html>.
+
+Отдельное приложение без Django на <http://localhost:8081/> показывает GET- и POST-параметры:
+
+```bash
+curl --data 'word=hello&word=world' 'http://localhost:8081/?q=forum'
+```
+
+Чтобы проверить `proxy_cache`, откройте маршрут `/benchmark/dynamic-cached/`
+через nginx дважды с новым параметром запроса. В заголовке `X-Cache` будет
+сначала `MISS`, затем `HIT`. Маршрут `/benchmark/dynamic/` работает без кэша.
+
+```bash
+curl -sI 'http://localhost/benchmark/dynamic-cached/?check=1'
+curl -sI 'http://localhost/benchmark/dynamic-cached/?check=1'
+```
+
+Для нагрузочных замеров установите `wrk` и после запуска сервисов выполните `sh benchmarks/run.sh`.
+Методика и результаты пяти измерений приведены в [отчёте ДЗ6](benchmarks/README.md).
 
 ## Локальный запуск
 
@@ -35,6 +53,7 @@ docker compose --env-file .env.docker exec web python manage.py fill_db 100
 ```bash
 cp .env.example .env.local
 # Задайте пароль БД, секретный ключ Django и оба ключа Centrifugo.
+# Для локального runserver задайте PUBLIC_SITE_URL=http://localhost:8000.
 docker compose --env-file .env.local up -d db redis centrifugo maildev
 python3 -m venv .venv
 source .venv/bin/activate
@@ -53,6 +72,8 @@ celery -A application beat --loglevel=info
 
 Если PostgreSQL уже установлен локально, можно создать БД и пользователя вручную
 и указать параметры подключения в `.env.local`. Админка доступна по `/admin/`.
+Отдельное WSGI-приложение можно запустить локально командой
+`gunicorn --workers 2 --threads 2 --bind 127.0.0.1:8081 wsgi_demo:application`.
 Настройки локального запуска читаются из `.env.local`; другой файл можно указать через `ENV_FILE`.
 `.env.local` и `.env.docker` не коммитятся, образец настроек — `.env.example`.
 

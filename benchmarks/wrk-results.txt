@@ -1,0 +1,79 @@
+=== Static directly via nginx ===
+Document Length: 2201 bytes
+Running 5s test @ http://127.0.0.1:58080/sample.html
+  2 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   170.22us   20.41us   1.10ms   92.37%
+    Req/Sec    23.48k   424.29    24.50k    89.22%
+  Latency Distribution
+     50%  168.00us
+     75%  173.00us
+     90%  181.00us
+     99%  224.00us
+  238233 requests in 5.10s, 575.49MB read
+Requests/sec:  46717.03
+Transfer/sec:    112.85MB
+
+=== Static directly via Gunicorn ===
+Document Length: 2201 bytes
+Running 5s test @ http://127.0.0.1:58081/sample.html
+  2 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency     2.13ms  399.68us   5.25ms   66.42%
+    Req/Sec     1.89k   193.72     3.81k    99.01%
+  Latency Distribution
+     50%    2.13ms
+     75%    2.37ms
+     90%    2.64ms
+     99%    3.15ms
+  18994 requests in 5.10s, 42.77MB read
+Requests/sec:   3724.89
+Transfer/sec:      8.39MB
+
+=== Dynamic directly via Gunicorn ===
+Document Length: 2201 bytes
+Running 5s test @ http://127.0.0.1:58081/benchmark/dynamic/
+  2 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency     2.21ms  835.50us  22.95ms   92.86%
+    Req/Sec     1.84k   188.52     3.56k    97.03%
+  Latency Distribution
+     50%    2.15ms
+     75%    2.39ms
+     90%    2.76ms
+     99%    3.78ms
+  18484 requests in 5.10s, 41.62MB read
+Requests/sec:   3624.55
+Transfer/sec:      8.16MB
+
+=== Dynamic via nginx without cache ===
+Document Length: 2201 bytes
+Running 5s test @ http://127.0.0.1:58080/benchmark/dynamic/
+  2 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency     2.27ms    0.92ms  11.55ms   65.03%
+    Req/Sec     1.77k   111.90     2.04k    71.57%
+  Latency Distribution
+     50%    2.25ms
+     75%    2.90ms
+     90%    3.40ms
+     99%    4.60ms
+  18006 requests in 5.10s, 41.25MB read
+Requests/sec:   3528.12
+Transfer/sec:      8.08MB
+
+=== Dynamic via nginx with a warm cache ===
+Document Length: 2201 bytes
+Running 5s test @ http://127.0.0.1:58080/benchmark/dynamic-cached/
+  2 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   184.65us   80.91us   3.38ms   96.37%
+    Req/Sec    22.16k     1.46k   24.20k    85.29%
+  Latency Distribution
+     50%  172.00us
+     75%  180.00us
+     90%  199.00us
+     99%  478.00us
+  224903 requests in 5.10s, 515.19MB read
+Requests/sec:  44098.03
+Transfer/sec:    101.02MB

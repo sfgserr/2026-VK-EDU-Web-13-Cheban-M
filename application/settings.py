@@ -130,7 +130,7 @@ USE_TZ = True
 STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'static'
 
-MEDIA_URL = 'media/'
+MEDIA_URL = 'uploads/'
 MEDIA_ROOT = BASE_DIR / 'media'
 
 # Default primary key field type
@@ -194,4 +194,4 @@ EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
 EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', '0') == '1'
 EMAIL_TIMEOUT = 5
 DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'forum@example.test')
-PUBLIC_SITE_URL = os.environ.get('PUBLIC_SITE_URL', 'http://localhost:8000').rstrip('/')
+PUBLIC_SITE_URL = os.environ.get('PUBLIC_SITE_URL', 'http://localhost').rstrip('/')
